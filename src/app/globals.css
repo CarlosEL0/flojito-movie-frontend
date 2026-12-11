@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -10,17 +10,240 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --animate-poster-up: poster-up 90s linear infinite;
+  --animate-poster-down: poster-down 90s linear infinite;
+  --animate-rise: rise 0.6s ease-out both;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Mosaico de pósters del fondo (se detiene con prefers-reduced-motion) */
+@keyframes poster-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+@keyframes poster-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== ACCESIBILIDAD GLOBAL (WCAG AA) ===== */
+
+/* Skip link - primer elemento enfocable */
+.skip-link {
+  @apply absolute -top-10 left-0 z-50 px-4 py-2 bg-blue-600 text-white font-medium rounded-br-xl;
+  @apply transition-transform duration-200;
+  @apply focus:top-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+}
+
+/* Focus visible global - WCAG 2.4.7 */
+*:focus-visible {
+  @apply outline-none ring-2 ring-blue-500 outline-offset-2 ring-offset-gray-900;
+}
+
+/* Reducir movimiento - WCAG 2.3.3 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Alto contraste - WCAG 1.4.6 */
+@media (prefers-contrast: high) {
+  :root {
+    --background: #000000;
+    --foreground: #ffffff;
+  }
+  
+  .bg-gray-800 { background-color: #1a1a1a !important; }
+  .bg-gray-700 { background-color: #2a2a2a !important; }
+  .border-gray-600 { border-color: #ffffff !important; }
+  .border-gray-700 { border-color: #cccccc !important; }
+  .text-gray-300 { color: #ffffff !important; }
+  .text-gray-400 { color: #cccccc !important; }
+  .text-gray-500 { color: #aaaaaa !important; }
+}
+
+/* Scrollbar accesible */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-600 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
+}
+
+/* Selección de texto */
+::selection {
+  @apply bg-blue-600/50 text-white;
+}
+
+/* Nota: las imágenes decorativas usan alt="" para que los lectores de pantalla
+   las ignoren (WCAG 1.1.1). NO deben ocultarse visualmente. */
+
+/* Live regions para anuncios de pantalla */
+.sr-only {
+  @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* Animaciones suaves respetando prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes scaleIn {
+  from { 
+    opacity: 0; 
+    transform: scale(0.95); 
+  }
+  to { 
+    opacity: 1; 
+    transform: scale(1); 
+  }
+}
+
+/* Estados de carga accesibles */
+.loading-skeleton {
+  @apply bg-gray-700 animate-pulse rounded;
+}
+
+/* Botones accesibles */
+button:disabled,
+button[aria-disabled="true"] {
+  @apply opacity-50 cursor-not-allowed;
+}
+
+/* Enlaces accesibles */
+a:not([class]) {
+  @apply underline underline-offset-2;
+}
+
+/* Formularios accesibles */
+input:invalid:not(:placeholder-shown) {
+  @apply border-red-500 focus:ring-red-500;
+}
+
+label {
+  @apply block text-sm font-medium text-gray-300 mb-1;
+}
+
+/* Tablas accesibles */
+table {
+  @apply w-full border-collapse;
+}
+
+th {
+  @apply text-left p-3 font-semibold text-gray-300 bg-gray-800 border-b border-gray-700;
+}
+
+td {
+  @apply p-3 text-gray-300 border-b border-gray-800;
+}
+
+/* Tooltips accesibles */
+[role="tooltip"] {
+  @apply absolute z-50 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg shadow-lg border border-gray-700;
+  @apply pointer-events-none;
+}
+
+/* Modals - focus trap visual */
+[role="dialog"] {
+  @apply outline-none;
+}
+
+/* Notificaciones toast */
+.toast {
+  @apply fixed bottom-4 right-4 z-50 px-4 py-3 rounded-xl shadow-lg border;
+  animation: slideUp 0.4s ease-out;
+}
+
+.toast-success { @apply bg-green-900/90 border-green-600 text-green-100; }
+.toast-error { @apply bg-red-900/90 border-red-600 text-red-100; }
+.toast-info { @apply bg-blue-900/90 border-blue-600 text-blue-100; }
+.toast-warning { @apply bg-yellow-900/90 border-yellow-600 text-yellow-100; }
+
+/* Badges accesibles */
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-primary { @apply bg-blue-600/20 text-blue-400 border border-blue-600/30; }
+.badge-success { @apply bg-green-600/20 text-green-400 border border-green-600/30; }
+.badge-warning { @apply bg-yellow-600/20 text-yellow-400 border border-yellow-600/30; }
+.badge-danger { @apply bg-red-600/20 text-red-400 border border-red-600/30; }
+
+/* Utilidades de espaciado consistentes */
+.container-main {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.section {
+  @apply py-12 sm:py-16 lg:py-20;
+}
+
+/* Tipografía accesible */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Grid responsive accesible */
+.grid-auto-fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+/* Estados de carga globales */
+.global-loading {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-gray-900/90 backdrop-blur-sm;
+}
+
+/* Print styles */
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body { background: white !important; color: black !important; }
 }
