@@ -1,0 +1,25 @@
+name: Deploy a Railway
+
+# Despliega el frontend en Railway al hacer push a main.
+# Requiere el secreto RAILWAY_TOKEN (token del proyecto, entorno production).
+# NEXT_PUBLIC_API_GATEWAY_URL se define como variable del servicio en Railway.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: railway-deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Railway CLI
+        run: npm install -g @railway/cli
+      - name: Desplegar frontend
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --service frontend --ci
